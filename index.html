@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Jardín de Esther</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --oliva:       #4a5240;
+  --oliva-dark:  #2e3328;
+  --oliva-mid:   #5e6b52;
+  --oliva-light: #7a8c6a;
+  --oliva-pale:  #b8c4a8;
+  --crema:       #f2ead8;
+  --dorado:      #d4a843;
+  --alerta:      #e8a090;
+  --agua:        #7ec8e3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Josefin Sans', sans-serif;
+  background: var(--oliva);
+  color: var(--crema);
+  min-height: 100vh;
+  padding-bottom: 5rem;
+  background-image:
+    radial-gradient(ellipse at 15% 20%, rgba(90,110,70,0.45) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 80%, rgba(30,40,20,0.35) 0%, transparent 50%);
+}
+
+/* ===== HEADER ===== */
+header {
+  background: var(--oliva-dark);
+  padding: 1.1rem 1.2rem 0.9rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-texto h1 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--crema);
+  font-style: italic;
+}
+
+.header-texto p {
+  font-size: 0.6rem;
+  color: var(--oliva-pale);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-top: 3px;
+  font-weight: 300;
+}
+
+.btn-nueva-zona {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--crema);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.btn-nueva-zona:active { background: rgba(255,255,255,0.2); }
+
+/* ===== MAIN ===== */
+.main-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1rem 0.9rem;
+}
+
+/* ===== ZONA CARD ===== */
+.zona-card {
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.zona-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(46,51,40,0.8);
+  backdrop-filter: blur(4px);
+  transition: filter 0.15s;
+}
+.zona-header:active { filter: brightness(1.1); }
+
+.zona-nombre {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--crema);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zona-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-badge {
+  background: rgba(255,255,255,0.12);
+  border-radius: 10px;
+  padding: 2px 9px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--oliva-pale);
+}
+
+.btn-zona-accion {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.3);
+  font-size: 0.82rem;
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 4px;
+  transition: color 0.15s;
+  line-height: 1;
+}
+.btn-zona-accion:active { color: var(--crema); }
+.btn-zona-accion.del:active { color: var(--alerta); }
+
+.chevron {
+  transition: transform 0.3s;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.35);
+  margin-left: 2px;
+}
+.chevron.open { transform: rotate(180deg); }
+
+.zona-body {
+  display: none;
+  padding: 10px;
+  background: rgba(55,65,42,0.65);
+  backdrop-filter: blur(4px);
+}
+.zona-body.open { display: block; }
+
+/* ===== BOTÓN AÑADIR PLANTA ===== */
+.btn-add-planta {
+  width: 100%;
+  padding: 9px;
+  border: 1.5px dashed rgba(255,255,255,0.18);
+  background: transparent;
+  color: var(--oliva-pale);
+  border-radius: 8px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 10px;
+}
+.btn-add-planta:active { background: rgba(255,255,255,0.06); }
+
+/* ===== GRID DE PLANTAS ===== */
+.plantas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.planta-thumb {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(40,48,30,0.6);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  animation: popIn 0.25s cubic-bezier(.34,1.4,.64,1) both;
+}
+.planta-thumb:active { transform: scale(0.95); }
+
+@keyframes popIn {
+  from { opacity:0; transform: scale(0.88); }
+  to   { opacity:1; transform: scale(1); }
+}
+
+.planta-thumb-img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+}
+
+.planta-thumb-emoji {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+
+.planta-thumb-info {
+  padding: 5px 7px 7px;
+}
+
+.planta-thumb-nombre {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.72rem;
+  font-style: italic;
+  color: var(--crema);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.planta-thumb-meta {
+  display: flex;
+  gap: 4px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+.mini-pill {
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.1);
+  color: var(--oliva-pale);
+}
+.mini-pill.ok-agua  { color: var(--agua); background: rgba(126,200,227,0.15); }
+.mini-pill.warn-agua{ color: var(--alerta); background: rgba(232,160,144,0.18); }
+.mini-pill.ok-ab    { color: var(--dorado); background: rgba(212,168,67,0.15); }
+.mini-pill.warn-ab  { color: var(--alerta); background: rgba(232,160,144,0.18); }
+
+/* ===== VISTA FICHA ===== */
+#vista-ficha {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--oliva);
+  background-image:
+    radial-gradient(ellipse at 15% 25%, rgba(90,110,70,0.4) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 75%, rgba(30,40,20,0.3) 0%, transparent 50%);
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+#vista-ficha.visible { display: block; transform: translateX(0); }
+
+.ficha-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--oliva-dark);
+  padding: 1rem 1.2rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+}
+
+.btn-volver {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--crema);
+  font-size: 1.1rem;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-volver:active { background: rgba(255,255,255,0.2); }
+
+.ficha-header-info { flex: 1; min-width: 0; }
+
+.ficha-nombre-header {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.1rem;
+  color: var(--crema);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ficha-zona-header {
+  font-size: 0.6rem;
+  color: var(--oliva-pale);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.btn-editar-planta {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--oliva-pale);
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-editar-planta:active { background: rgba(255,255,255,0.2); }
+
+/* Imagen grande en ficha */
+.ficha-foto-wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1rem 1.1rem 0;
+}
+
+.ficha-foto {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.ficha-emoji-grande {
+  width: 100%;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  background: rgba(46,51,40,0.5);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.ficha-body {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1rem 1.1rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Secciones ficha */
+.seccion {
+  background: rgba(60,75,45,0.55);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  border: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(4px);
+}
+
+.seccion-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.seccion-titulo {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seccion-titulo.agua  { color: var(--agua); }
+.seccion-titulo.abono { color: var(--dorado); }
+.seccion-titulo.nota  { color: #7ecfbf; }
+
+.seccion-cuerpo { padding: 12px 14px; }
+
+/* Días contador */
+.accion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.accion-dias {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.accion-dias.ok       { color: var(--agua); }
+.accion-dias.warn     { color: var(--alerta); }
+.accion-dias.ab-ok    { color: var(--dorado); }
+.accion-dias.ab-warn  { color: var(--alerta); }
+
+.accion-label {
+  font-size: 0.65rem;
+  color: var(--oliva-pale);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.accion-fecha-ultima {
+  font-size: 0.78rem;
+  color: var(--crema);
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.btn-accion {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.1s;
+}
+.btn-accion:active { transform: scale(0.94); }
+.btn-accion.agua  { background: rgba(126,200,227,0.2); color: var(--agua);   border: 1px solid rgba(126,200,227,0.35); }
+.btn-accion.abono { background: rgba(212,168,67,0.2);  color: var(--dorado); border: 1px solid rgba(212,168,67,0.35); }
+
+/* Abono historial */
+.historial-abono { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+
+.abono-entrada {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 7px;
+  border-left: 2px solid var(--dorado);
+  font-size: 0.82rem;
+}
+.abono-tipo  { color: var(--dorado); font-weight: 700; }
+.abono-fecha { font-size: 0.68rem; color: var(--oliva-pale); font-style: italic; font-weight: 600; }
+
+/* Notas */
+.registro-lista { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+
+.registro-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-left: 2px solid #7ecfbf;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  background: rgba(0,0,0,0.2);
+}
+
+.registro-fecha { font-size: 0.68rem; margin-bottom: 3px; font-style: italic; color: var(--oliva-pale); font-weight: 600; }
+
+.registro-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.registro-texto { flex: 1; color: var(--crema); }
+
+.btn-del-reg {
+  background: none; border: none; color: rgba(255,255,255,0.28);
+  font-size: 0.85rem; cursor: pointer; padding: 0; line-height: 1;
+}
+.btn-del-reg:active { color: var(--alerta); }
+
+.add-row { display: flex; gap: 6px; align-items: flex-end; }
+
+.add-textarea {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1.5px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.85rem;
+  resize: none;
+  min-height: 58px;
+  background: rgba(0,0,0,0.2);
+  color: var(--crema);
+}
+.add-textarea::placeholder { color: rgba(184,196,168,0.4); }
+.add-textarea:focus { outline: none; border-color: rgba(255,255,255,0.35); }
+
+.btn-guardar {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  align-self: flex-end;
+  background: rgba(126,207,191,0.8);
+  color: var(--oliva-dark);
+}
+.btn-guardar:active { filter: brightness(0.88); }
+
+.btn-guardar-abono {
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(212,168,67,0.8);
+  color: var(--oliva-dark);
+  margin-top: 4px;
+}
+.btn-guardar-abono:active { filter: brightness(0.88); }
+
+.add-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.85rem;
+  background: rgba(0,0,0,0.2);
+  color: var(--crema);
+  margin-bottom: 5px;
+}
+.add-input::placeholder { color: rgba(184,196,168,0.4); }
+.add-input:focus { outline: none; border-color: rgba(255,255,255,0.35); }
+
+.sec-abono-add { display: none; margin-top: 6px; }
+
+.vacio-seccion {
+  font-size: 0.82rem;
+  color: var(--oliva-pale);
+  font-style: italic;
+  text-align: center;
+  padding: 4px 0 8px;
+}
+
+.zona-peligro { display: flex; justify-content: center; margin-top: 0.5rem; }
+
+.btn-eliminar-planta {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.45);
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.btn-eliminar-planta:active { border-color: var(--alerta); color: var(--alerta); }
+
+/* ===== MODALES ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,18,8,0.72);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--oliva-dark);
+  border-radius: 18px 18px 0 0;
+  padding: 20px;
+  width: 100%;
+  max-width: 600px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-bottom: none;
+  animation: slideUp 0.25s cubic-bezier(.34,1.4,.64,1);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+.modal-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.1rem;
+  color: var(--crema);
+  margin-bottom: 14px;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.form-group { margin-bottom: 12px; }
+
+.form-label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--oliva-pale);
+  margin-bottom: 5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1.5px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.9rem;
+  background: rgba(0,0,0,0.25);
+  color: var(--crema);
+  transition: border-color 0.2s;
+}
+.form-input::placeholder { color: rgba(184,196,168,0.38); }
+.form-input:focus, .form-select:focus { outline: none; border-color: rgba(255,255,255,0.38); }
+.form-select option { background: var(--oliva-dark); color: var(--crema); }
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.btn-primary {
+  padding: 8px 18px;
+  background: rgba(255,255,255,0.14);
+  color: var(--crema);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 6px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+}
+.btn-primary:active { background: rgba(255,255,255,0.24); }
+
+.btn-secondary {
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--oliva-pale);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 6px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.btn-secondary:active { background: rgba(255,255,255,0.07); }
+
+/* Upload foto */
+.foto-upload-area {
+  border: 2px dashed rgba(255,255,255,0.2);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.foto-upload-area:active { background: rgba(255,255,255,0.05); }
+
+.foto-upload-area input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.foto-preview {
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: none;
+  margin-bottom: 8px;
+}
+
+.foto-upload-label {
+  font-size: 0.8rem;
+  color: var(--oliva-pale);
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.foto-upload-label span { font-size: 1.8rem; }
+
+.foto-opcion-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.btn-foto-opcion {
+  flex: 1;
+  padding: 7px;
+  border-radius: 7px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.15s;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  background: rgba(0,0,0,0.2);
+  color: var(--oliva-pale);
+}
+.btn-foto-opcion.active {
+  background: var(--oliva-mid);
+  color: var(--crema);
+  border-color: var(--oliva-light);
+}
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2e3328">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js');
+  });
+}
+</script>
+
+</head>
+<body>
+
+<header>
+  <div class="header-texto">
+    <h1>🌸 El Jardín de Esther</h1>
+    <p>mis plantas con cariño</p>
+  </div>
+  <button class="btn-nueva-zona" onclick="abrirModalNuevaZona()">+ Nueva zona</button>
+</header>
+
+<div class="main-container" id="app"></div>
+
+<!-- Vista ficha -->
+<div id="vista-ficha">
+  <div class="ficha-header">
+    <button class="btn-volver" id="btn-volver">←</button>
+    <div class="ficha-header-info">
+      <div class="ficha-nombre-header" id="ficha-nombre-header"></div>
+      <div class="ficha-zona-header" id="ficha-zona-header"></div>
+    </div>
+    <button class="btn-editar-planta" id="btn-editar-planta">✏️ Editar</button>
+  </div>
+  <div class="ficha-foto-wrap" id="ficha-foto-wrap"></div>
+  <div class="ficha-body" id="ficha-body"></div>
+</div>
+
+<!-- Modal nueva zona -->
+<div class="modal-overlay" id="modalNuevaZona">
+  <div class="modal">
+    <div class="modal-title">Nueva zona</div>
+    <div class="form-group">
+      <label class="form-label">Nombre</label>
+      <input type="text" class="form-input" id="inputNuevaZonaNombre" placeholder="Ej: Balcón, Dormitorio…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Icono</label>
+      <select class="form-select" id="selectNuevaZonaIcono">
+        <option value="🌿">🌿 Planta</option>
+        <option value="🌸">🌸 Flor</option>
+        <option value="🌳">🌳 Árbol</option>
+        <option value="🪴">🪴 Maceta</option>
+        <option value="🌱">🌱 Brote</option>
+        <option value="🌺">🌺 Flor tropical</option>
+        <option value="🌻">🌻 Girasol</option>
+        <option value="🍃">🍃 Hoja</option>
+        <option value="🌵">🌵 Cactus</option>
+        <option value="🏡">🏡 Terraza</option>
+        <option value="🛋️">🛋️ Interior</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="cerrarModal('modalNuevaZona')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarNuevaZona()">Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal editar zona -->
+<div class="modal-overlay" id="modalEditarZona">
+  <div class="modal">
+    <div class="modal-title">Editar zona</div>
+    <div class="form-group">
+      <label class="form-label">Nombre</label>
+      <input type="text" class="form-input" id="inputEditarZonaNombre">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Icono</label>
+      <select class="form-select" id="selectEditarZonaIcono">
+        <option value="🌿">🌿 Planta</option>
+        <option value="🌸">🌸 Flor</option>
+        <option value="🌳">🌳 Árbol</option>
+        <option value="🪴">🪴 Maceta</option>
+        <option value="🌱">🌱 Brote</option>
+        <option value="🌺">🌺 Flor tropical</option>
+        <option value="🌻">🌻 Girasol</option>
+        <option value="🍃">🍃 Hoja</option>
+        <option value="🌵">🌵 Cactus</option>
+        <option value="🏡">🏡 Terraza</option>
+        <option value="🛋️">🛋️ Interior</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="cerrarModal('modalEditarZona')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarEdicionZona()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal nueva planta -->
+<div class="modal-overlay" id="modalNuevaPlanta">
+  <div class="modal">
+    <div class="modal-title">Nueva planta 🌱</div>
+    <div class="form-group">
+      <label class="form-label">Nombre de la planta</label>
+      <input type="text" class="form-input" id="inputNombrePlanta" placeholder="Ej: Monstera, Lavanda, Rosal…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Imagen o emoji</label>
+      <div class="foto-opcion-row">
+        <button class="btn-foto-opcion active" id="btnOpcionEmoji" onclick="selOpcion('emoji')">😊 Emoji</button>
+        <button class="btn-foto-opcion" id="btnOpcionFoto" onclick="selOpcion('foto')">📷 Foto</button>
+      </div>
+      <div id="panelEmoji">
+        <select class="form-select" id="selectEmoji">
+          <option value="🌿">🌿 Planta</option>
+          <option value="🌸">🌸 Flor</option>
+          <option value="🌹">🌹 Rosa</option>
+          <option value="🌷">🌷 Tulipán</option>
+          <option value="🌻">🌻 Girasol</option>
+          <option value="💐">💐 Ramo</option>
+          <option value="🌺">🌺 Hibisco</option>
+          <option value="🍃">🍃 Hoja</option>
+          <option value="🌱">🌱 Brote</option>
+          <option value="🌵">🌵 Cactus</option>
+          <option value="🪴">🪴 Maceta</option>
+          <option value="🌳">🌳 Árbol</option>
+          <option value="🍋">🍋 Limonero</option>
+          <option value="🍊">🍊 Naranjo</option>
+          <option value="🍓">🍓 Fresas</option>
+          <option value="🫒">🫒 Olivo</option>
+          <option value="🎋">🎋 Bambú</option>
+          <option value="💜">💜 Lavanda</option>
+          <option value="🤍">🤍 Espatifilo</option>
+          <option value="🍀">🍀 Trébol</option>
+        </select>
+      </div>
+      <div id="panelFoto" style="display:none">
+        <div class="foto-upload-area" id="uploadArea">
+          <input type="file" accept="image/*" id="inputFoto" onchange="previsualizarFoto(this)">
+          <img class="foto-preview" id="fotoPreview">
+          <div class="foto-upload-label" id="fotoUploadLabel">
+            <span>📷</span>
+            Toca para elegir una foto
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="cerrarModal('modalNuevaPlanta')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarNuevaPlanta()">Añadir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal editar planta -->
+<div class="modal-overlay" id="modalEditarPlanta">
+  <div class="modal">
+    <div class="modal-title">Editar planta</div>
+    <div class="form-group">
+      <label class="form-label">Nombre</label>
+      <input type="text" class="form-input" id="inputEditarNombrePlanta">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Imagen o emoji</label>
+      <div class="foto-opcion-row">
+        <button class="btn-foto-opcion active" id="btnEditOpcionEmoji" onclick="selOpcionEdit('emoji')">😊 Emoji</button>
+        <button class="btn-foto-opcion" id="btnEditOpcionFoto" onclick="selOpcionEdit('foto')">📷 Foto</button>
+      </div>
+      <div id="panelEditEmoji">
+        <select class="form-select" id="selectEditEmoji">
+          <option value="🌿">🌿 Planta</option>
+          <option value="🌸">🌸 Flor</option>
+          <option value="🌹">🌹 Rosa</option>
+          <option value="🌷">🌷 Tulipán</option>
+          <option value="🌻">🌻 Girasol</option>
+          <option value="💐">💐 Ramo</option>
+          <option value="🌺">🌺 Hibisco</option>
+          <option value="🍃">🍃 Hoja</option>
+          <option value="🌱">🌱 Brote</option>
+          <option value="🌵">🌵 Cactus</option>
+          <option value="🪴">🪴 Maceta</option>
+          <option value="🌳">🌳 Árbol</option>
+          <option value="🍋">🍋 Limonero</option>
+          <option value="🍊">🍊 Naranjo</option>
+          <option value="🍓">🍓 Fresas</option>
+          <option value="🫒">🫒 Olivo</option>
+          <option value="🎋">🎋 Bambú</option>
+          <option value="💜">💜 Lavanda</option>
+          <option value="🤍">🤍 Espatifilo</option>
+          <option value="🍀">🍀 Trébol</option>
+        </select>
+      </div>
+      <div id="panelEditFoto" style="display:none">
+        <div class="foto-upload-area">
+          <input type="file" accept="image/*" id="inputEditFoto" onchange="previsualizarFotoEdit(this)">
+          <img class="foto-preview" id="fotoEditPreview">
+          <div class="foto-upload-label" id="fotoEditUploadLabel">
+            <span>📷</span>
+            Toca para cambiar la foto
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="cerrarModal('modalEditarPlanta')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarEdicionPlanta()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'jardin_esther_v1';
+
+const ZONAS_BASE = [
+  { id:'terraza',  nombre:'Terraza',  icono:'🏡' },
+  { id:'interior', nombre:'Interior', icono:'🛋️' },
+];
+
+function cargarEstado() {
+  const g = localStorage.getItem(STORAGE_KEY);
+  if (g) return JSON.parse(g);
+  return { zonas: ZONAS_BASE.map(z => ({ ...z, plantas:[] })) };
+}
+
+let estado = cargarEstado();
+function guardarEstado() { localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); }
+
+function daysSince(iso) { return Math.floor(Math.abs(new Date()-new Date(iso))/86400000); }
+function fmtCorta(iso) {
+  const d=new Date(iso);
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+function fmtFull(ts) {
+  return new Date(ts).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+let fichaId = null;
+let fichaZonaId = null;
+let ctxEditarZonaId = null;
+let ctxNuevaPlantaZonaId = null;
+let ctxEditarPlantaId = null;
+let ctxEditarPlantaZonaId = null;
+let modoFotoNueva = 'emoji';
+let modoFotoEditar = 'emoji';
+let fotoDataNueva = null;
+let fotoDataEditar = null;
+
+// ===== RENDER LISTA =====
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  estado.zonas.forEach(zona => app.appendChild(renderZona(zona)));
+}
+
+function renderZona(zona) {
+  const card = document.createElement('div');
+  card.className = 'zona-card';
+
+  card.innerHTML = `
+    <div class="zona-header" onclick="toggleZona('${zona.id}')">
+      <div class="zona-nombre">${zona.icono} ${zona.nombre}</div>
+      <div class="zona-header-right">
+        <span class="stat-badge">🌱 ${zona.plantas.length}</span>
+        <button class="btn-zona-accion" onclick="event.stopPropagation();abrirEditarZona('${zona.id}')">✏️</button>
+        <button class="btn-zona-accion del" onclick="event.stopPropagation();eliminarZona('${zona.id}')">✕</button>
+        <span class="chevron" id="chevron_${zona.id}">▼</span>
+      </div>
+    </div>
+    <div class="zona-body" id="body_${zona.id}">
+      <button class="btn-add-planta" onclick="abrirModalNuevaPlanta('${zona.id}')">+ Añadir planta</button>
+      <div class="plantas-grid" id="grid_${zona.id}"></div>
+    </div>`;
+
+  const grid = card.querySelector(`#grid_${zona.id}`);
+  zona.plantas.forEach(p => grid.appendChild(renderPlantaThumb(zona.id, p)));
+  return card;
+}
+
+function renderPlantaThumb(zonaId, p) {
+  const div = document.createElement('div');
+  div.className = 'planta-thumb';
+  const dW = daysSince(p.lastWatered);
+  const dF = daysSince(p.lastFertilized);
+  const wWarn = dW >= 7, fWarn = dF >= 15;
+
+  const imgHTML = p.foto
+    ? `<img class="planta-thumb-img" src="${p.foto}" alt="${p.nombre}">`
+    : `<div class="planta-thumb-emoji" style="background:${p.bg||'rgba(40,55,30,0.6)'}">${p.emoji||'🪴'}</div>`;
+
+  div.innerHTML = `
+    ${imgHTML}
+    <div class="planta-thumb-info">
+      <div class="planta-thumb-nombre">${p.nombre}</div>
+      <div class="planta-thumb-meta">
+        <span class="mini-pill ${wWarn?'warn-agua':'ok-agua'}">💧${dW}d</span>
+        <span class="mini-pill ${fWarn?'warn-ab':'ok-ab'}">🌿${dF}d</span>
+      </div>
+    </div>`;
+
+  div.onclick = () => abrirFicha(zonaId, p.id);
+  return div;
+}
+
+// ===== FICHA =====
+function abrirFicha(zonaId, plantaId) {
+  fichaId = String(plantaId);
+  fichaZonaId = zonaId;
+  const zona = estado.zonas.find(z => z.id === zonaId);
+  const p = zona.plantas.find(p => String(p.id) === fichaId);
+
+  document.getElementById('ficha-nombre-header').textContent = p.nombre;
+  document.getElementById('ficha-zona-header').textContent = zona.nombre;
+
+  // Foto o emoji grande
+  const wrap = document.getElementById('ficha-foto-wrap');
+  if (p.foto) {
+    wrap.innerHTML = `<img class="ficha-foto" src="${p.foto}" alt="${p.nombre}">`;
+  } else {
+    wrap.innerHTML = `<div class="ficha-emoji-grande" style="background:${p.bg||'rgba(40,55,30,0.5)'}">${p.emoji||'🪴'}</div>`;
+  }
+
+  renderFichaBody(p);
+
+  const ficha = document.getElementById('vista-ficha');
+  ficha.style.display = 'block';
+  requestAnimationFrame(() => ficha.classList.add('visible'));
+}
+
+function cerrarFicha() {
+  const ficha = document.getElementById('vista-ficha');
+  ficha.classList.remove('visible');
+  setTimeout(() => { ficha.style.display='none'; render(); }, 310);
+}
+
+function getP() {
+  const zona = estado.zonas.find(z => z.id === fichaZonaId);
+  return zona?.plantas.find(p => String(p.id) === fichaId);
+}
+
+function renderFichaBody(p) {
+  const dW = daysSince(p.lastWatered);
+  const dF = daysSince(p.lastFertilized);
+
+  const abonoHTML = (p.abonoHistorial||[]).length === 0
+    ? `<div class="vacio-seccion">Sin registros de abonado</div>`
+    : (p.abonoHistorial||[]).slice().reverse().map((a,i) => {
+        const ri = p.abonoHistorial.length-1-i;
+        return `<div class="abono-entrada">
+          <div><div class="abono-tipo">${a.tipo}</div><div class="abono-fecha">${fmtCorta(a.fecha)}</div></div>
+          <button class="btn-del-reg" onclick="delAbono(${ri})">✕</button>
+        </div>`;
+      }).join('');
+
+  const notasHTML = (p.notas||[]).length === 0
+    ? `<div class="vacio-seccion">Sin apuntes todavía</div>`
+    : (p.notas||[]).slice().reverse().map((n,i) => {
+        const ri = p.notas.length-1-i;
+        return `<div class="registro-item">
+          <div class="registro-fecha">${fmtFull(n.fecha)}</div>
+          <div class="registro-body">
+            <div class="registro-texto">${n.texto}</div>
+            <button class="btn-del-reg" onclick="delNota(${ri})">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+
+  document.getElementById('ficha-body').innerHTML = `
+    <div class="seccion">
+      <div class="seccion-header"><div class="seccion-titulo agua">💧 Riego</div></div>
+      <div class="seccion-cuerpo">
+        <div class="accion-row">
+          <div>
+            <div class="accion-dias ${dW>=7?'warn':'ok'}">${dW}d</div>
+            <div class="accion-label">desde último riego</div>
+            <div class="accion-fecha-ultima">Último: ${fmtCorta(p.lastWatered)}</div>
+          </div>
+          <button class="btn-accion agua" onclick="regar()">💧 Regar hoy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="seccion">
+      <div class="seccion-header"><div class="seccion-titulo abono">🌿 Abonado</div></div>
+      <div class="seccion-cuerpo">
+        <div class="accion-row">
+          <div>
+            <div class="accion-dias ${dF>=15?'ab-warn':'ab-ok'}">${dF}d</div>
+            <div class="accion-label">desde último abonado</div>
+            <div class="accion-fecha-ultima">Último: ${fmtCorta(p.lastFertilized)}</div>
+          </div>
+          <button class="btn-accion abono" onclick="document.getElementById('secAbonoAdd').style.display='block';document.getElementById('inpAbono').focus()">🌿 Registrar</button>
+        </div>
+        <div id="secAbonoAdd" class="sec-abono-add">
+          <input class="add-input" id="inpAbono" type="text" placeholder="Tipo de abono (ej: orgánico, NPK…)">
+          <button class="btn-guardar-abono" onclick="guardarAbono()">Guardar abonado</button>
+        </div>
+        <div class="historial-abono">${abonoHTML}</div>
+      </div>
+    </div>
+
+    <div class="seccion">
+      <div class="seccion-header"><div class="seccion-titulo nota">📋 Apuntes</div></div>
+      <div class="seccion-cuerpo">
+        <div class="registro-lista">${notasHTML}</div>
+        <div class="add-row">
+          <textarea class="add-textarea" id="txtNota" placeholder="Añade un apunte sobre esta planta…" rows="2"></textarea>
+          <button class="btn-guardar" onclick="guardarNota()">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="zona-peligro">
+      <button class="btn-eliminar-planta" onclick="eliminarPlanta()">Eliminar planta</button>
+    </div>`;
+}
+
+function regar() {
+  const zona = estado.zonas.find(z => z.id === fichaZonaId);
+  zona.plantas = zona.plantas.map(p => String(p.id)===fichaId ? {...p,lastWatered:new Date().toISOString()} : p);
+  guardarEstado(); renderFichaBody(getP());
+}
+
+function guardarAbono() {
+  const tipo = document.getElementById('inpAbono').value.trim() || 'Abono';
+  const zona = estado.zonas.find(z => z.id === fichaZonaId);
+  zona.plantas = zona.plantas.map(p => {
+    if (String(p.id)!==fichaId) return p;
+    return {...p, lastFertilized:new Date().toISOString(), abonoHistorial:[...(p.abonoHistorial||[]),{tipo,fecha:new Date().toISOString()}]};
+  });
+  guardarEstado(); renderFichaBody(getP());
+}
+
+function guardarNota() {
+  const txt = document.getElementById('txtNota')?.value?.trim();
+  if (!txt) return;
+  const zona = estado.zonas.find(z => z.id === fichaZonaId);
+  zona.plantas = zona.plantas.map(p => {
+    if (String(p.id)!==fichaId) return p;
+    return {...p, notas:[...(p.notas||[]),{texto:txt,fecha:Date.now()}]};
+  });
+  guardarEstado(); renderFichaBody(getP());
+}
+
+function delAbono(idx) {
+  if (!confirm('¿Eliminar este registro?')) return;
+  const zona = estado.zonas.find(z => z.id === fichaZonaId);
+  zona.plantas = zona.plantas.map(p => {
+    if (String(p.id)!==fichaId) return p;
+    const abonoHistorial=[...(p.abonoHistorial||[])]; abonoHistorial.splice(idx,1);
+    return {...p,abonoHistorial};
+  });
+  guardarEstado(); renderFichaBody(getP());
+}
+
+function delNota(idx) {
+  if (!confirm('¿Eliminar este apunte?')) return;
+  const zona = estado.zonas.find(z => z.id === fichaZonaId);
+  zona.plantas = zona.plantas.map(p => {
+    if (String(p.id)!==fichaId) return p;
+    const notas=[...(p.notas||[])]; notas.splice(idx,1);
+    return {...p,notas};
+  });
+  guardarEstado(); renderFichaBody(getP());
+}
+
+function eliminarPlanta() {
+  if (!confirm('¿Eliminar esta planta?')) return;
+  const zona = estado.zonas.find(z => z.id === fichaZonaId);
+  zona.plantas = zona.plantas.filter(p => String(p.id)!==fichaId);
+  guardarEstado(); cerrarFicha();
+}
+
+document.getElementById('btn-volver').onclick = cerrarFicha;
+
+document.getElementById('btn-editar-planta').onclick = () => {
+  const p = getP();
+  if (!p) return;
+  ctxEditarPlantaId = fichaId;
+  ctxEditarPlantaZonaId = fichaZonaId;
+  document.getElementById('inputEditarNombrePlanta').value = p.nombre;
+  fotoDataEditar = p.foto || null;
+  if (p.foto) {
+    selOpcionEdit('foto');
+    const prev = document.getElementById('fotoEditPreview');
+    prev.src = p.foto; prev.style.display='block';
+    document.getElementById('fotoEditUploadLabel').style.display='none';
+  } else {
+    selOpcionEdit('emoji');
+    document.getElementById('selectEditEmoji').value = p.emoji || '🌿';
+  }
+  abrirModal('modalEditarPlanta');
+};
+
+function guardarEdicionPlanta() {
+  const nombre = document.getElementById('inputEditarNombrePlanta').value.trim();
+  if (!nombre) return;
+  const zona = estado.zonas.find(z => z.id === ctxEditarPlantaZonaId);
+  zona.plantas = zona.plantas.map(p => {
+    if (String(p.id) !== String(ctxEditarPlantaId)) return p;
+    if (modoFotoEditar === 'foto' && fotoDataEditar) {
+      return {...p, nombre, foto: fotoDataEditar, emoji: null, bg: null};
+    } else {
+      const emoji = document.getElementById('selectEditEmoji').value;
+      return {...p, nombre, emoji, foto: null, bg: getBg(emoji)};
+    }
+  });
+  guardarEstado(); cerrarModal('modalEditarPlanta');
+  // Actualizar header y foto ficha
+  const pn = getP();
+  if (pn) {
+    document.getElementById('ficha-nombre-header').textContent = pn.nombre;
+    const wrap = document.getElementById('ficha-foto-wrap');
+    if (pn.foto) wrap.innerHTML = `<img class="ficha-foto" src="${pn.foto}" alt="${pn.nombre}">`;
+    else wrap.innerHTML = `<div class="ficha-emoji-grande" style="background:${pn.bg||'rgba(40,55,30,0.5)'}">${pn.emoji||'🪴'}</div>`;
+    renderFichaBody(pn);
+  }
+}
+
+// ===== ZONAS =====
+function toggleZona(id) {
+  document.getElementById(`body_${id}`).classList.toggle('open');
+  document.getElementById(`chevron_${id}`).classList.toggle('open');
+}
+
+function abrirModalNuevaZona() {
+  document.getElementById('inputNuevaZonaNombre').value='';
+  document.getElementById('selectNuevaZonaIcono').value='🌿';
+  abrirModal('modalNuevaZona');
+}
+function guardarNuevaZona() {
+  const nombre = document.getElementById('inputNuevaZonaNombre').value.trim();
+  if (!nombre) return;
+  const icono = document.getElementById('selectNuevaZonaIcono').value;
+  estado.zonas.push({ id:'zona_'+Date.now(), nombre, icono, plantas:[] });
+  guardarEstado(); cerrarModal('modalNuevaZona'); render();
+}
+function eliminarZona(id) {
+  const z = estado.zonas.find(z=>z.id===id);
+  if (!confirm(`¿Eliminar la zona "${z.nombre}" y todas sus plantas?`)) return;
+  estado.zonas = estado.zonas.filter(z=>z.id!==id);
+  guardarEstado(); render();
+}
+function abrirEditarZona(id) {
+  ctxEditarZonaId=id;
+  const z=estado.zonas.find(z=>z.id===id);
+  document.getElementById('inputEditarZonaNombre').value=z.nombre;
+  document.getElementById('selectEditarZonaIcono').value=z.icono;
+  abrirModal('modalEditarZona');
+}
+function guardarEdicionZona() {
+  const nombre=document.getElementById('inputEditarZonaNombre').value.trim();
+  if (!nombre) return;
+  const z=estado.zonas.find(z=>z.id===ctxEditarZonaId);
+  z.nombre=nombre; z.icono=document.getElementById('selectEditarZonaIcono').value;
+  guardarEstado(); cerrarModal('modalEditarZona'); render();
+}
+
+// ===== PLANTAS =====
+function abrirModalNuevaPlanta(zonaId) {
+  ctxNuevaPlantaZonaId=zonaId;
+  document.getElementById('inputNombrePlanta').value='';
+  document.getElementById('selectEmoji').value='🌿';
+  fotoDataNueva=null;
+  selOpcion('emoji');
+  document.getElementById('fotoPreview').style.display='none';
+  document.getElementById('fotoUploadLabel').style.display='flex';
+  abrirModal('modalNuevaPlanta');
+}
+
+function selOpcion(modo) {
+  modoFotoNueva=modo;
+  document.getElementById('panelEmoji').style.display = modo==='emoji'?'block':'none';
+  document.getElementById('panelFoto').style.display  = modo==='foto' ?'block':'none';
+  document.getElementById('btnOpcionEmoji').classList.toggle('active', modo==='emoji');
+  document.getElementById('btnOpcionFoto').classList.toggle('active',  modo==='foto');
+}
+
+function selOpcionEdit(modo) {
+  modoFotoEditar=modo;
+  document.getElementById('panelEditEmoji').style.display = modo==='emoji'?'block':'none';
+  document.getElementById('panelEditFoto').style.display  = modo==='foto' ?'block':'none';
+  document.getElementById('btnEditOpcionEmoji').classList.toggle('active', modo==='emoji');
+  document.getElementById('btnEditOpcionFoto').classList.toggle('active',  modo==='foto');
+}
+
+function previsualizarFoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    fotoDataNueva = e.target.result;
+    const prev = document.getElementById('fotoPreview');
+    prev.src = fotoDataNueva; prev.style.display='block';
+    document.getElementById('fotoUploadLabel').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function previsualizarFotoEdit(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    fotoDataEditar = e.target.result;
+    const prev = document.getElementById('fotoEditPreview');
+    prev.src = fotoDataEditar; prev.style.display='block';
+    document.getElementById('fotoEditUploadLabel').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+const BG_MAP = {
+  '🌿':'#d8f3dc','🌸':'#fce7f3','🌹':'#ffe4e6','🌷':'#fce7f3','🌻':'#fef9c3',
+  '💐':'#ede9fe','🌺':'#fee2e2','🍃':'#d1fae5','🌱':'#dcfce7','🌵':'#ecfccb',
+  '🪴':'#d8f3dc','🌳':'#dcfce7','🍋':'#fef9c3','🍊':'#ffedd5','🍓':'#ffe4e6',
+  '🫒':'#ecfccb','🎋':'#d8f3dc','💜':'#ede9fe','🤍':'#f0fdf4','🍀':'#d1fae5',
+};
+function getBg(e) { return BG_MAP[e]||'#d8f3dc'; }
+
+function guardarNuevaPlanta() {
+  const nombre = document.getElementById('inputNombrePlanta').value.trim();
+  if (!nombre) return;
+  const now = new Date().toISOString();
+  const planta = {
+    id: Date.now(),
+    nombre,
+    lastWatered: now,
+    lastFertilized: now,
+    notas: [],
+    abonoHistorial: [],
+  };
+  if (modoFotoNueva==='foto' && fotoDataNueva) {
+    planta.foto = fotoDataNueva;
+  } else {
+    planta.emoji = document.getElementById('selectEmoji').value;
+    planta.bg = getBg(planta.emoji);
+  }
+  const zona = estado.zonas.find(z=>z.id===ctxNuevaPlantaZonaId);
+  zona.plantas.push(planta);
+  guardarEstado(); cerrarModal('modalNuevaPlanta'); render();
+  // Abrir zona automáticamente
+  const body = document.getElementById(`body_${ctxNuevaPlantaZonaId}`);
+  const chevron = document.getElementById(`chevron_${ctxNuevaPlantaZonaId}`);
+  if (body && !body.classList.contains('open')) { body.classList.add('open'); chevron.classList.add('open'); }
+}
+
+// ===== MODALES =====
+function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===o) o.classList.remove('open'); });
+});
+
+render();
+</script>
+</body>
+</html>
